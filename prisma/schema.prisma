@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.VarChar(100)
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(191)
+  password  String   @db.VarChar(255)
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  urls      Url[]
+
+  @@map("users")
+}
+
+
+
+model Url {
+  id          String    @id @db.VarChar(100)
+  originalUrl String    @map("original_url") @db.VarChar(2048)
+  shortCode   String?   @unique(map: "short_code") @map("short_code") @db.VarChar(100)
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  expiresOn   DateTime? @map("expires_on") @db.Timestamp(0)
+  urlclicks   Int       @default(0)
+
+  userId      String   @map("user_id") @db.VarChar(100)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relationship with UrlClicked
+  urlClicks   UrlClicked[]
+
+  @@map("urls")
+}
+
+model UrlClicked {
+  id        Int      @id @default(autoincrement())
+  urlId     String   @map("url_id") @db.VarChar(100)
+  city      String?  @db.VarChar(100)
+  country   String?  @db.VarChar(100)
+  os        String?  @db.VarChar(100)
+  device    String?  @db.VarChar(50)
+  browser   String?  @db.VarChar(100)
+  clickedAt DateTime @default(now()) @map("clicked_at")
+
+  url       Url      @relation(fields: [urlId], references: [id], onDelete: Cascade)
+
+  @@index([urlId])
+  @@map("urlClicked")
+}
