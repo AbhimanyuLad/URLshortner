@@ -28,7 +28,7 @@ app.use("/", authRoute);
 app.use("/auth", urlRoutes);
 
 
-
+// user: user1@gmail.com, password: Test@12345
 // -----------------------------------------------------------------------
 
 app.use((req, res) => {
